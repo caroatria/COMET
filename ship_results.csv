@@ -1,0 +1,3 @@
+name,method,params,matrix,clustering,runtime
+SHiP_1,ship,"{'partitioning_method': <PartitioningMethod.Elbow: 1>, 'hierarchie': 2, 'tiebreaker_method': 'euclidean_distance'}",delta,[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1],3.140329122543335
+SHiP_1,ship,"{'partitioning_method': <PartitioningMethod.Elbow: 1>, 'hierarchie': 2, 'tiebreaker_method': 'euclidean_distance'}",delta+1std,[0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1],6.268104076385498
