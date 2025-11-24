@@ -1,0 +1,30 @@
+name: COMET_MD2
+channels:
+  - conda-forge
+  - bioconda
+  - omnia
+  - defaults
+dependencies:
+  - python=3.10
+  - rpy2
+  - ipykernel
+  - conda-forge::ffmpeg
+  - MDAnalysis
+  - nglview
+  - r-bio3d
+  - pip
+  - pip:
+    - hdbscan
+    - contourpy
+    - matplotlib
+    - scikit-learn
+    - fonttools
+    - joblib
+    - kiwisolver
+    - matplotlib==3.10.6
+    - numpy
+    - pandas
+    - pillow
+    - pyparsing
+    - scikit-learn==1.7.2
+    - scipy==1.15.3
