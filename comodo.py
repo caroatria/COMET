@@ -9,6 +9,32 @@ import redpandda
 from redpandda import *
 import os
 
+base = importr("base")
+bio3d = importr("bio3d")
+
+def shorten_pdb_models(pdbfile, end_frame):
+    """
+    Shorten a multi-model PDB (xyz: NFRAME x 3*NATOM) to the first end_frame models.
+    """
+    xyz = pdbfile.rx2("xyz")
+    n_frames = xyz.nrow  # frames are in rows
+
+    if end_frame > n_frames:
+        raise ValueError(f"Requested {end_frame} frames, but only {n_frames} available.")
+    
+    # Keep only the first end_frame rows
+    xyz_short = xyz.rx(base.seq(1, end_frame), True)
+    
+    # Rebuild PDB list
+    pdbfile_short = ListVector({
+        "atom": pdbfile.rx2("atom"),
+        "xyz": xyz_short,
+        "calpha": pdbfile.rx2("calpha"),
+        "call": pdbfile.rx2("call")
+    })
+    
+    return pdbfile_short
+
 def parse_comodo_domains(text):
     domains = {}
     current_domain = None
@@ -29,7 +55,8 @@ def parse_comodo_domains(text):
     return domains
 
 
-def compute_gnm_modes(filename, output_file="new_cov.cov", write_file=False, install=False):
+def compute_gnm_modes(filename, output_file="new_cov.cov", write_file=False, install=False,
+                      end_frame=None):
     if install == True:
         utils = importr('utils')
         utils.install_packages('bio3d', repos="https://cloud.r-project.org")
@@ -47,6 +74,9 @@ def compute_gnm_modes(filename, output_file="new_cov.cov", write_file=False, ins
     covnma = ro.r('cov.nma')
 
     pdbfile = bio3d.read_pdb(filename, multi=True)
+    
+    if end_frame is not None:
+        pdbfile = shorten_pdb_models(pdbfile, end_frame)
 
     modes  = gnm(pdbfile, full=True)
 
@@ -105,13 +135,16 @@ cov_df
 #alternative, one could compute the covariances from the full set...
 
 
-def full_covariance_matrix(prot_info, output_file="new_cov.cov", write_file=False):
+def full_covariance_matrix(prot_info, output_file="new_cov.cov", write_file=False,
+                           end_frame=None):
 
     print("traj")
     print(prot_info)
         
     traj = preprocessing_return_traj(prot_info,-1,None)
     
+    if end_frame is not None:
+        traj = traj[:end_frame] 
 
     positions = traj[0].xyz
 
@@ -177,7 +210,7 @@ def run_comodo_clusterer(cov_file):
     return domains
 
 
-def full_comodo_clustering(filename, elastic_network=True):
+def full_comodo_clustering(filename, elastic_network=True, end_frame=None):
     try:
         cov_file = filename.split(".")[0] + ".cov"
     except:
@@ -187,9 +220,9 @@ def full_comodo_clustering(filename, elastic_network=True):
     print(f"Name of cov-file: f{cov_file}")
 
     if elastic_network:
-        compute_gnm_modes(filename, output_file=cov_file, write_file=True, install=False)
+        compute_gnm_modes(filename, output_file=cov_file, write_file=True, install=False, end_frame=end_frame)
     else:
-        full_covariance_matrix(filename, output_file=cov_file, write_file=True)
+        full_covariance_matrix(filename, output_file=cov_file, write_file=True, end_frame=end_frame)
 
     domains = run_comodo_clusterer(cov_file)
     print(domains)

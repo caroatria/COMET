@@ -21,7 +21,7 @@ def timing(f):
     return wrap
 
 @timing
-def get_trajectory(protein_file, prot_topology_file, protein_folder):
+def get_trajectory(protein_file, prot_topology_file, protein_folder, end_frame=None):
 
     if prot_topology_file != None:
       traj = md.load(CONSTANTS.path_prefix + protein_folder + protein_file, top=CONSTANTS.path_prefix + protein_folder + prot_topology_file)
@@ -34,6 +34,11 @@ def get_trajectory(protein_file, prot_topology_file, protein_folder):
     # for atom in traj.topology.residues:
     #   print(str(atom) + ' id: ' + str(atom.residue.index))
     #print('Residue count after: ' + str(traj.n_residues))
+    
+    # new: select only a segment (starting from 0)
+    if end_frame is not None:
+        traj = traj[:end_frame]
+    
     return traj
 
 def get_centers_of_sidechains(traj: md.Trajectory, only_CA=False):

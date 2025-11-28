@@ -3,9 +3,34 @@ from rpy2.robjects.packages import importr
 from rpy2.robjects.vectors import ListVector
 from rpy2.robjects import pandas2ri
 
+base = importr("base")
+bio3d = importr("bio3d")
 
+def shorten_pdb_models(pdbfile, end_frame):
+    """
+    Shorten a multi-model PDB (xyz: NFRAME x 3*NATOM) to the first end_frame models.
+    """
+    xyz = pdbfile.rx2("xyz")
+    n_frames = xyz.nrow  # frames are in rows
 
-def compute_geostas_clusters_multipdb(filename, install=False, only_CA=True, k=3):
+    if end_frame > n_frames:
+        raise ValueError(f"Requested {end_frame} frames, but only {n_frames} available.")
+    
+    # Keep only the first end_frame rows
+    xyz_short = xyz.rx(base.seq(1, end_frame), True)
+    
+    # Rebuild PDB list
+    pdbfile_short = ListVector({
+        "atom": pdbfile.rx2("atom"),
+        "xyz": xyz_short,
+        "calpha": pdbfile.rx2("calpha"),
+        "call": pdbfile.rx2("call")
+    })
+    
+    return pdbfile_short
+
+def compute_geostas_clusters_multipdb(filename, install=False, only_CA=True, k=3,
+        end_frame=None):
     if install == True:
         utils = importr('utils')
         utils.install_packages('bio3d', repos="https://cloud.r-project.org")
@@ -17,6 +42,10 @@ def compute_geostas_clusters_multipdb(filename, install=False, only_CA=True, k=3
     base = importr('base')
 
     pdbfile = bio3d.read_pdb(filename, multi=True)
+    
+    if end_frame is not None:
+        pdbfile = shorten_pdb_models(pdbfile, end_frame)
+    
     if only_CA:
         pdbfile = bio3d.trim(pdbfile, atom='CA')
 
@@ -32,7 +61,8 @@ def compute_geostas_clusters_multipdb(filename, install=False, only_CA=True, k=3
 
 
 
-def compute_geostas_clusters_dcd(filename, pdb_file=None, install=False, only_CA=True, k=3):
+def compute_geostas_clusters_dcd(filename, pdb_file=None, install=False, only_CA=True, k=3,
+        end_frame=None):
     if install == True:
         utils = importr('utils')
         utils.install_packages('bio3d', repos="https://cloud.r-project.org")
@@ -44,9 +74,10 @@ def compute_geostas_clusters_dcd(filename, pdb_file=None, install=False, only_CA
     base = importr('base')
 
 
-
-
     trajectory_file = bio3d.read_dcd(filename)
+    
+    if end_frame is not None:
+        trajectory = trajectory.rx(base.seq(1, end_frame), True)
 
 
     if only_CA:
