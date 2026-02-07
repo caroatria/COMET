@@ -29,7 +29,7 @@ def shorten_pdb_models(pdbfile, end_frame):
     
     return pdbfile_short
 
-def compute_geostas_clusters_multipdb(filename, install=False, only_CA=True, k=3,
+def compute_geostas_clusters_multipdb(filename, install=False, only_CA=True, ncore=1, fit=True, k=3,
         end_frame=None):
     if install == True:
         utils = importr('utils')
@@ -50,7 +50,7 @@ def compute_geostas_clusters_multipdb(filename, install=False, only_CA=True, k=3
         pdbfile = bio3d.trim(pdbfile, atom='CA')
 
 
-    geostas_result = geostas(pdbfile, k=k, fit=True)
+    geostas_result = geostas(pdbfile, k=k, fit=fit, ncore=ncore)
 
     l = geostas_result
     d = dict(l.items())
@@ -61,7 +61,7 @@ def compute_geostas_clusters_multipdb(filename, install=False, only_CA=True, k=3
 
 
 
-def compute_geostas_clusters_dcd(filename, pdb_file=None, install=False, only_CA=True, k=3,
+def compute_geostas_clusters_dcd(filename, pdb_file=None, install=False, only_CA=True, ncore=1, fit=True, k=3,
         end_frame=None):
     if install == True:
         utils = importr('utils')
@@ -73,11 +73,12 @@ def compute_geostas_clusters_dcd(filename, pdb_file=None, install=False, only_CA
 
     base = importr('base')
 
+    print("running geostas on dcd-file")
 
     trajectory_file = bio3d.read_dcd(filename)
     
     if end_frame is not None:
-        trajectory = trajectory.rx(base.seq(1, end_frame), True)
+        trajectory_file = trajectory_file.rx(base.seq(1, end_frame), True)
 
 
     if only_CA:
@@ -90,8 +91,11 @@ def compute_geostas_clusters_dcd(filename, pdb_file=None, install=False, only_CA
 
             # Apply CA selection to DCD trajectory
             trajectory_file = bio3d.trim(trajectory_file, ca_selection)
+            
+            trajectory_file = bio3d.trim(trajectory_file, atom='CA')
 
-    geostas_result = geostas(trajectory_file, k=k, fit=True)
+    print(trajectory_file)
+    geostas_result = geostas(trajectory_file, k=k, fit=fit, ncore=ncore)
 
     l = geostas_result
     d = dict(l.items())

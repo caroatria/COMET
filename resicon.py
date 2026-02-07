@@ -6,6 +6,8 @@ import CONSTANTS
 from itertools import combinations
 from sklearn.cluster import SpectralClustering
 
+import os
+
 from functools import wraps
 from time import time
 
@@ -21,12 +23,19 @@ def timing(f):
     return wrap
 
 @timing
-def get_trajectory(protein_file, prot_topology_file, protein_folder, end_frame=None):
+def get_trajectory(protein_file, prot_topology_file, protein_folder, end_frame=None, constant_prefix=False):
 
-    if prot_topology_file != None:
-      traj = md.load(CONSTANTS.path_prefix + protein_folder + protein_file, top=CONSTANTS.path_prefix + protein_folder + prot_topology_file)
+    if constant_prefix:
+      if prot_topology_file != None:
+        traj = md.load(CONSTANTS.path_prefix + protein_folder + protein_file, top=CONSTANTS.path_prefix + protein_folder + prot_topology_file)
+      else:
+        traj = md.load(CONSTANTS.path_prefix + protein_folder + protein_file)
     else:
-      traj = md.load(CONSTANTS.path_prefix + protein_folder + protein_file)
+      if prot_topology_file != None:
+        traj = md.load(os.path.join(protein_folder, protein_file), top=os.path.join( protein_folder , prot_topology_file))
+      else:
+        traj = md.load(os.path.join(protein_folder , protein_file))
+      
     res_w_ca_indices = np.array([atom.residue.index for atom in traj.topology.atoms if atom.name == 'CA'])
     atoms_to_keep = np.array([atom.index for atom in traj.topology.atoms if atom.residue.index in res_w_ca_indices])
     #print('Residue count pre removing residues w/o CA atoms: ' + str(traj.n_residues))
@@ -114,7 +123,7 @@ def get_elements(residue_pairs: np.ndarray, n_residues: int, traj_cas: md.Trajec
   
   return res_to_elem
 
-def calculate_contact_value(traj_ca: md.Trajectory, res_to_elem: dict, res1_id: int, res2_id: int):
+def calculate_contact_value(traj_ca: md.Trajectory, res_to_elem: dict, res1_id: int, res2_id: int, thinning_factor=1000):
   elem1_ca_ids = res_to_elem.get(res1_id)
   elem2_ca_ids = res_to_elem.get(res2_id)
 
@@ -124,7 +133,7 @@ def calculate_contact_value(traj_ca: md.Trajectory, res_to_elem: dict, res1_id: 
   combined_ca_ids = np.sort(np.unique(np.concatenate((elem1_ca_ids, elem2_ca_ids))))
   traj_elems = traj_ca.atom_slice(combined_ca_ids).center_coordinates()
 
-  traj_elems = traj_elems[::int(traj_elems.n_frames/1000)] # TODO: Only in here to make calculation faster
+  traj_elems = traj_elems[::int(traj_elems.n_frames/thinning_factor)] # TODO: Only in here to make calculation faster
   reduced_frames = traj_elems.n_frames
   max_rmsd = 0
   for frame in range(reduced_frames-1):
@@ -136,7 +145,7 @@ def calculate_contact_value(traj_ca: md.Trajectory, res_to_elem: dict, res1_id: 
 
 
 #@timing
-def calculate_contact_matrix(traj_ca, res_contact_pairs, res_to_elem, n_residues):
+def calculate_contact_matrix(traj_ca, res_contact_pairs, res_to_elem, n_residues, thinning_factor=1000):
 
   contact_matrix = np.full((n_residues,n_residues), None)
   max_rmsds = list()
@@ -149,7 +158,7 @@ def calculate_contact_matrix(traj_ca, res_contact_pairs, res_to_elem, n_residues
         continue
       # If residue pair in contact
       if np.any((res_contact_pairs == [res1_id, res2_id]).all(axis=1)):
-        max_rmsd = calculate_contact_value(traj_ca, res_to_elem, res1_id, res2_id)
+        max_rmsd = calculate_contact_value(traj_ca, res_to_elem, res1_id, res2_id, thinning_factor=thinning_factor)
         contact_matrix[res1_id, res2_id] = max_rmsd
         contact_matrix[res2_id, res1_id] = max_rmsd
         max_rmsds.append(max_rmsd)
@@ -226,7 +235,7 @@ def get_residue_contacts(traj: md.Trajectory, geo_centers: np.ndarray):
     return np.concatenate((contact_pairs_ca, contact_pairs_sc))
 
 @timing
-def resicon(protein_file: str, topology_file: str, folder: str, k_clusters: int, only_CA=False):
+def resicon(protein_file: str, topology_file: str, folder: str, k_clusters: int, thinning_factor=1000, only_CA=False):
   traj = get_trajectory(protein_file,topology_file,folder)
   geo_centers = get_centers_of_sidechains(traj, only_CA=only_CA)
   res_contacts = get_residue_contacts(traj, geo_centers)
@@ -236,7 +245,24 @@ def resicon(protein_file: str, topology_file: str, folder: str, k_clusters: int,
   traj_ca = mt.restrict_protein_to_elements(traj,'CA')
   #print('CA count: ' + str(traj_ca.n_atoms))
   res_to_elem = get_elements(res_contacts, traj.n_residues, traj_ca)
-  contact_matrix = calculate_contact_matrix(traj_ca, res_contacts, res_to_elem, traj.n_residues)
+  contact_matrix = calculate_contact_matrix(traj_ca, res_contacts, res_to_elem, traj.n_residues, thinning_factor=thinning_factor)
+
+  clustering = SpectralClustering(n_clusters=k_clusters, assign_labels='discretize', random_state=0, affinity='precomputed')
+  
+  return clustering.fit(contact_matrix).labels_
+
+
+def resicon_general(traj, k_clusters: int, only_CA=False, thinning_factor=1):
+  #traj = get_trajectory(protein_file,topology_file,folder)
+  geo_centers = get_centers_of_sidechains(traj, only_CA=only_CA)
+  res_contacts = get_residue_contacts(traj, geo_centers)
+  #print(res_contacts.shape)
+  #print('Possible combis: ' + str(possible_combinations(traj.n_residues)))
+
+  traj_ca = mt.restrict_protein_to_elements(traj,'CA')
+  #print('CA count: ' + str(traj_ca.n_atoms))
+  res_to_elem = get_elements(res_contacts, traj.n_residues, traj_ca)
+  contact_matrix = calculate_contact_matrix(traj_ca, res_contacts, res_to_elem, traj.n_residues, thinning_factor=thinning_factor)
 
   clustering = SpectralClustering(n_clusters=k_clusters, assign_labels='discretize', random_state=0, affinity='precomputed')
   

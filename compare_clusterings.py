@@ -179,7 +179,7 @@ from joblib import Parallel, delayed
 import numpy as np
 from itertools import combinations
 
-def get_Q_for_clustering_parallel(current_dists: np.ndarray, clustering: np.ndarray, k: int, use_max=False, n_jobs=-1):
+def get_Q_for_clustering_parallel(current_dists: np.ndarray, clustering: np.ndarray, k: int, use_max=False, n_jobs=4):
     cluster_qs = np.zeros(k, dtype=float)
 
     def compute_cluster_Q(i):
@@ -226,7 +226,7 @@ def compute_rmse_for_cluster(cluster_dists, ca_count, use_max):
     return np.max(rmse_values) if use_max else np.mean(rmse_values)
 
 
-def get_Q_for_clustering(current_dists: np.ndarray, clustering: np.ndarray, k: int, num_frames: int = 400, use_max=False, n_jobs=-1):
+def get_Q_for_clustering(current_dists: np.ndarray, clustering: np.ndarray, k: int, num_frames: int = 400, use_max=False, n_jobs=1):
     """
     Computes the clustering quality (Q) based on RMSE values.
 

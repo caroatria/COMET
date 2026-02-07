@@ -11,10 +11,18 @@ import compare_clusterings as cc
 from functools import wraps
 from time import time
 
+import os
+
 
 def preprocess_protein_trajectory(prot_info, k_cluster=None):
   frames_count = prot_info[3]
   traj_array, k_cluster = preprocessing(prot_info,frames_count,k_cluster)
+  return traj_array, k_cluster
+
+
+def preprocess_protein_trajectory_no_prefix(prot_info, k_cluster=None):
+  frames_count = prot_info[3]
+  traj_array, k_cluster = preprocessing_no_prefix(prot_info,frames_count,k_cluster)
   return traj_array, k_cluster
 
 
@@ -49,6 +57,24 @@ def preprocessing(prot_info,frames_count,k_cluster, calculate_clusters = True):
        k_cluster = int(math.sqrt(traj.n_atoms))
 
     return traj_array, k_cluster
+  
+  
+def preprocessing_no_prefix(prot_info,frames_count,k_cluster, calculate_clusters = True):
+
+    if prot_info[1] != None:
+      traj = md.load(os.path.join(prot_info[2],prot_info[0]), top=os.path.join(prot_info[2] , prot_info[1]))
+    else:
+      traj = md.load(os.path.join(prot_info[2] , prot_info[0]))
+
+    traj = mt.restrict_protein_to_elements(traj, 'CA').center_coordinates()     # Only consider CA-atoms
+    traj_array = traj.xyz[0:frames_count]   # Trajectory to array
+    if k_cluster is None:
+      k_cluster = int(math.sqrt(traj.n_atoms))
+
+    if calculate_clusters:
+       k_cluster = int(math.sqrt(traj.n_atoms))
+
+    return traj_array, k_cluster
 
 
 def preprocessing_return_traj(prot_info,frames_count,k_cluster, calculate_clusters = True):
@@ -70,6 +96,91 @@ def preprocessing_return_traj(prot_info,frames_count,k_cluster, calculate_cluste
        k_cluster = int(math.sqrt(traj.n_atoms))
 
     return traj, traj_array, k_cluster
+  
+  
+def preprocessing_return_traj_no_prefix(prot_info,frames_count,k_cluster, calculate_clusters = True):
+    print(prot_info[0])
+
+    if prot_info[1] != None:
+      traj = md.load(os.path.join( prot_info[2] , prot_info[0]), top=os.path.join(prot_info[2] , prot_info[1]))
+    elif prot_info[1] == None and prot_info[0].split(".")[-1]=="dcd":
+            traj = md.load_dcd(os.path.join(prot_info[2] , prot_info[0]))
+    else:
+      traj = md.load(os.path.join(prot_info[2] , prot_info[0]))
+
+    traj = mt.restrict_protein_to_elements(traj, 'CA').center_coordinates()     # Only consider CA-atoms
+    traj_array = traj.xyz[0:frames_count]   # Trajectory to array
+    if k_cluster is None:
+      k_cluster = int(math.sqrt(traj.n_atoms))
+
+    if calculate_clusters:
+       k_cluster = int(math.sqrt(traj.n_atoms))
+
+    return traj, traj_array, k_cluster
+
+
+import os
+import math
+import mdtraj as md
+import numpy as np
+
+def preprocessing_no_prefix_full_topology_ca_trajectory(prot_info, frames_count, k_cluster=None, calculate_clusters=True):
+    """
+    Load a protein trajectory (DCD), handle CA-only trajectories, and prepare data for clustering.
+
+    Parameters
+    ----------
+    prot_info : list/tuple
+        [traj_file, top_file or None, folder_path]
+        traj_file : str : DCD trajectory filename
+        top_file  : str or None : PDB topology filename
+        folder_path : str : directory containing files
+    frames_count : int
+        Number of frames to consider
+    k_cluster : int or None
+        Number of clusters (optional)
+    calculate_clusters : bool
+        Whether to auto-calculate k_cluster based on number of atoms
+
+    Returns
+    -------
+    traj_array : np.ndarray
+        Array of shape (frames_count, n_atoms, 3) with CA coordinates
+    k_cluster : int
+        Number of clusters to use
+    """
+
+    traj_file = os.path.join(prot_info[2], prot_info[0])
+    top_file = os.path.join(prot_info[2], prot_info[1]) if prot_info[1] is not None else None
+
+    # Load topology if available
+    if top_file is not None:
+        top = md.load_topology(top_file)
+        # select CA atoms from topology
+        ca_indices = top.select('name CA')
+
+        # Load only CA atoms from trajectory
+        traj = md.load(traj_file, top=top_file, atom_indices=ca_indices)
+    else:
+        # No topology provided
+        traj = md.load(traj_file)
+        # Check if more than CA atoms exist
+        ca_indices = traj.topology.select('name CA')
+        if traj.n_atoms != len(ca_indices):
+            traj = traj.atom_slice(ca_indices)
+
+    # Center coordinates
+    traj.center_coordinates()
+
+    # Convert to array and select first frames_count frames
+    traj_array = traj.xyz[:frames_count]
+
+    # Determine number of clusters if needed
+    if k_cluster is None or calculate_clusters:
+        k_cluster = int(math.sqrt(traj.n_atoms))
+
+    return traj_array, k_cluster
+
 
 
 @timing

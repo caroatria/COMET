@@ -57,6 +57,9 @@ def parse_comodo_domains(text):
 
 def compute_gnm_modes(filename, output_file="new_cov.cov", write_file=False, install=False,
                       end_frame=None):
+    
+    print(f"file for comodo elastic network: {filename}")
+    
     if install == True:
         utils = importr('utils')
         utils.install_packages('bio3d', repos="https://cloud.r-project.org")
@@ -136,13 +139,17 @@ cov_df
 
 
 def full_covariance_matrix(prot_info, output_file="new_cov.cov", write_file=False,
-                           end_frame=None):
+                           end_frame=None, default_folder=False):
 
     print("traj")
     print(prot_info)
         
-    traj = preprocessing_return_traj(prot_info,-1,None)
-    
+    if default_folder:
+        traj = preprocessing_return_traj(prot_info,-1,None)
+    else:
+        traj = preprocessing_return_traj_no_prefix(prot_info,-1,None)
+
+
     if end_frame is not None:
         traj = traj[:end_frame] 
 
@@ -195,22 +202,93 @@ def full_covariance_matrix(prot_info, output_file="new_cov.cov", write_file=Fals
     return cov_df
 
 
+def full_covariance_matrix_general(traj, output_file="new_cov.cov", write_file=False,
+                           end_frame=None, default_folder=False):
 
-def run_comodo_clusterer(cov_file):
+
+    if end_frame is not None:
+        traj = traj[:end_frame] 
+
+    positions = traj[0].xyz
+
+
+
+    #mean position
+    mean_position = np.mean(positions, axis=0)
+
+    deviation = positions - mean_position
+
+    #covariance matrix
+    covariance_matrix = np.einsum('...ij,...kj->...ik', deviation, deviation) / len(traj[0])
+
+    #final covariance matrix
+    covariance_matrix = np.sum(covariance_matrix, axis=0)
+
+    num_atoms = covariance_matrix.shape[0]
+
+    print("orig. covariance_matrix")
+    print(covariance_matrix)
+
+    cov_data = []
+
+    for i in range(num_atoms):
+        for j in range(num_atoms):
+            index1 = i
+            index2 = j
+            covariance = covariance_matrix[i, j]
+            
+            cov_data.append((index1+1, index2+1, covariance))
+
+    cov_df = pd.DataFrame(cov_data, columns=["Atom_Index_1", "Atom_Index_2", "Covariance"])
+
+    print(f"Name of output file: {output_file}")
+
+    os.makedirs(os.path.dirname(output_file), exist_ok=True)
+
+    if write_file:
+        
+        cov_df[["Atom_Index_1", "Atom_Index_2"]] = cov_df[["Atom_Index_1", "Atom_Index_2"]].astype(int)
+
+        with open(output_file, 'w') as f:
+            df_string = cov_df.to_string(header=False, index=False, justify="left")
+            f.write(df_string)
+    print("Covariance dataframe:")
+    print(cov_df)
+
+    return cov_df
+
+
+def run_comodo_clusterer(cov_file, k_cluster=None, cutoff=0.1):
     import subprocess
 
-    command = ['./CoMoDo/src/DomainClusterer', str(cov_file), '-c', '0', '-v']
+    #command = ['./CoMoDo/src/DomainClusterer', str(cov_file), '-v']
+    command = ['./CoMoDo/src/DomainClusterer', str(cov_file)]
 
-    result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if k_cluster is not None:
+        print("Comodo with k_cluster")
+        if not isinstance(k_cluster, int):
+            raise TypeError("k_cluster must be an integer or None")
+        command.extend(['-d', str(k_cluster)])
+    else:
+        print("Comodo with cut-off")
+        if not isinstance(cutoff, (int, float)):
+            raise TypeError("cutoff must be a float")
+        command.extend(['-c', str(float(cutoff))])
+
+    result = subprocess.run(
+        command,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE
+    )
 
     newtext = result.stdout.decode()
-
     domains = parse_comodo_domains(newtext)
 
     return domains
 
 
-def full_comodo_clustering(filename, elastic_network=True, end_frame=None):
+
+def full_comodo_clustering(filename, elastic_network=True, k_cluster=None, end_frame=None):
     try:
         cov_file = filename.split(".")[0] + ".cov"
     except:
@@ -224,7 +302,8 @@ def full_comodo_clustering(filename, elastic_network=True, end_frame=None):
     else:
         full_covariance_matrix(filename, output_file=cov_file, write_file=True, end_frame=end_frame)
 
-    domains = run_comodo_clusterer(cov_file)
+    print(k_cluster)
+    domains = run_comodo_clusterer(cov_file, k_cluster=k_cluster)
     print(domains)
 
     max_node = max(max(nodes) for nodes in domains.values())
