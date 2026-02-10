@@ -10,7 +10,7 @@ import redpandda_general
 from SHiP import SHiP
 from SHiP.partitioning import PartitioningMethod as PMethod
 
-data_folder = "/Users/work/Library/Mobile Documents/com~apple~CloudDocs/Desktop/ADesktop/Studium/PhD/DataMining/2025-COMET/COMET/full_data/"
+data_folder = "/COMET/full_data/"
 output_file = "couzin_results.csv"
 # output_file = "reynolds_results.csv"
 

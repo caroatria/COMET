@@ -43,7 +43,7 @@ def run_with_timeout(func, args=(), kwargs={}, timeout=120, fallback=20):
 # =============================================================================
 # Benchmark setup
 # =============================================================================
-data_folder = "/Users/work/Library/Mobile Documents/com~apple~CloudDocs/Desktop/ADesktop/Studium/PhD/DataMining/2025-COMET/COMET/full_data/"
+data_folder = "COMET/full_data/"
 output_file = "calovi_results_spectral.csv"
 selection_size = 100
 

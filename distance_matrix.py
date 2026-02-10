@@ -710,6 +710,23 @@ def agglomerative_clustering_on_deltas_var(summed_delta_matrix: np.ndarray, clus
   result = clustering.fit(normed_distance_matrix)
   return result.labels_, cluster_count, normed_distance_matrix
 
+def st_point_labels_to_object_labels(df_st, point_labels):
+    """
+    Convert point-level ST labels to object-level labels
+    using majority vote per object id.
+    """
+    df_tmp = df_st.copy()
+    df_tmp["pred"] = point_labels
+
+    obj_labels = (
+        df_tmp
+        .groupby("id")["pred"]
+        .agg(lambda x: x.value_counts().idxmax())
+        .sort_index()
+        .to_numpy()
+    )
+
+    return obj_labels
 
 
 

@@ -1,0 +1,22 @@
+2026-02-06 09:34:31,953 - dataset: calovi_100_19.csv, method: ST_DBSCAN(eps1=0.02, eps2=5, min_samples=2), ami: 1.0, execution time: 0.04559683799743652
+2026-02-06 09:34:31,976 - ComputationalError! dataset: calovi_100_19.csv, method: Agglomerative
+2026-02-06 09:34:33,020 - dataset: calovi_100_19.csv, method: ST_BIRCH(eps2=5, n_clusters=2, threshold=0.3), ami: 1.0, execution time: 0.10585784912109375
+2026-02-06 09:34:33,051 - ComputationalError! dataset: calovi_100_19.csv, method: HDBSCAN
+2026-02-06 09:34:33,342 - dataset: couzin_100_1.csv, method: ST_DBSCAN(eps1=0.02, eps2=5, min_samples=2), ami: 0.8306357760872533, execution time: 0.01709914207458496
+2026-02-06 09:34:33,354 - ComputationalError! dataset: couzin_100_1.csv, method: Agglomerative
+2026-02-06 09:34:34,216 - dataset: couzin_100_1.csv, method: ST_BIRCH(eps2=100, n_clusters=2, threshold=0.3), ami: 0.7435219089993226, execution time: 0.0601499080657959
+2026-02-06 09:34:34,228 - ComputationalError! dataset: couzin_100_1.csv, method: HDBSCAN
+2026-02-06 09:34:34,999 - dataset: reynolds_100_1.csv, method: ST_DBSCAN(eps1=0.02, eps2=5, min_samples=2), ami: 0.0, execution time: 0.051793813705444336
+2026-02-06 09:34:35,027 - ComputationalError! dataset: reynolds_100_1.csv, method: Agglomerative
+2026-02-06 09:34:38,118 - dataset: reynolds_100_1.csv, method: ST_BIRCH(eps2=50, n_clusters=2), ami: 0.23531391721535647, execution time: 0.4096808433532715
+2026-02-06 09:34:38,144 - ComputationalError! dataset: reynolds_100_1.csv, method: HDBSCAN
+2026-02-06 09:45:15,144 - dataset: couzin_1500_89.csv, method: ST_DBSCAN(eps1=0.03, eps2=5, min_samples=2), ami: 0.3057760334480385, execution time: 1.5259861946105957
+2026-02-06 09:45:15,197 - ComputationalError! dataset: couzin_1500_89.csv, method: Agglomerative
+2026-02-06 09:48:09,719 - dataset: couzin_1500_89.csv, method: ST_BIRCH(eps2=100, threshold=0.3), ami: 0.13118683029588954, execution time: 11.567298173904419
+2026-02-06 09:48:09,870 - ComputationalError! dataset: couzin_1500_89.csv, method: HDBSCAN
+2026-02-06 09:48:21,501 - dataset: calovi_900_67.csv, method: ST_DBSCAN(eps1=0.02, eps2=5, min_samples=2), ami: 0.15990814400509545, execution time: 0.6438789367675781
+2026-02-06 09:48:21,538 - ComputationalError! dataset: calovi_900_67.csv, method: Agglomerative
+2026-02-06 09:48:35,082 - dataset: calovi_900_67.csv, method: ST_BIRCH(eps2=5, n_clusters=2, threshold=0.3), ami: 0.15990814400509545, execution time: 1.3974111080169678
+2026-02-06 09:48:35,115 - ComputationalError! dataset: calovi_900_67.csv, method: HDBSCAN
+2026-02-06 09:50:22,601 - ComputationalError! dataset: calovi_3000_7.csv, method: DBSCAN
+2026-02-06 09:50:23,327 - ComputationalError! dataset: calovi_3000_7.csv, method: Agglomerative

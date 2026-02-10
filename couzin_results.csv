@@ -1,3 +1,0 @@
-dataset,size,algorithm,runtime,n_objects
-couzin_100_58.csv,18,COMET,3.0237,100
-couzin_100_58.csv,18,ST_HDBSCAN,0.0489,100
