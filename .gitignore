@@ -25,3 +25,6 @@ experiments/molecular_dynamics/competitors/CoMoDo/src/DomainTester
 
 # Local, unpublished material (kept on disk, never uploaded)
 _archive/
+
+# Copies the Claude app syncs into this folder
+Claude outputs/
