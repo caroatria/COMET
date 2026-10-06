@@ -1,3 +1,0 @@
-Dataset,Timepoints,Animals,Algorithm,Matrix,Status,Runtime,ARI,NMI
-reynolds_900_50.csv,900,69,COMET,delta,COMPLETED,3.262,0.5693,0.7644
-reynolds_900_50.csv,900,69,COMET,delta+1std,COMPLETED,3.262,0.1974,0.4489

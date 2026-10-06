@@ -1,2 +1,27 @@
-/trajdata
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+build/
+dist/
+
+# Local data (download it as described in the README)
+/data/
 *.npz
+*.xtc
+*.dcd
+
+# Compiled third-party code
+experiments/molecular_dynamics/competitors/CoMoDo/src/*.o
+experiments/molecular_dynamics/competitors/CoMoDo/src/DomainClusterer
+experiments/molecular_dynamics/competitors/CoMoDo/src/DomainTester
+
+# Local, unpublished material (kept on disk, never uploaded)
+_archive/

@@ -1,7 +1,0 @@
-dataset,frames_count,n_animals,algorithm,runtime,ARI
-calovi_1200_8.csv,1200,7,TS-KMeans,0.0557,1.0
-calovi_1200_8.csv,1200,7,KShape,16.6293,0.0
-calovi_1200_8.csv,1200,7,TS-KMeans-DTW,3.4243,1.0
-calovi_1800_3.csv,1800,75,TS-KMeans,0.0608,1.0
-calovi_1800_3.csv,1800,75,KShape,90.5933,0.6866
-calovi_1800_3.csv,1800,75,TS-KMeans-DTW,335.0339,1.0

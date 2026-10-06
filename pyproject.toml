@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "comet"
+version = "0.1.0"
+description = "COMET: proximity-agnostic discovery of dynamically coordinated groups"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=1.5",
+    "scikit-learn>=1.2",
+    "joblib",
+]
+
+[project.optional-dependencies]
+md = ["mdtraj"]
+experiments = ["matplotlib", "seaborn", "tslearn", "hdbscan", "mdtraj", "rpy2"]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["comet"]

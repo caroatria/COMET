@@ -1,0 +1,25 @@
+# conda env create -f environment.yml && conda activate comet
+name: comet
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - numpy
+  - pandas
+  - scikit-learn
+  - joblib
+  - matplotlib
+  - seaborn
+  - hdbscan
+  - mdtraj
+  - rpy2
+  - r-bio3d
+  - cmake
+  - ninja
+  - compilers
+  - pytest
+  - pip:
+      - tslearn
+      - conan
+      - -e .
